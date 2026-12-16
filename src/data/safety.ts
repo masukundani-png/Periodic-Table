@@ -1,0 +1,463 @@
+import type {
+  ElementVsCompoundCase,
+  HazardSymbolInfo,
+  HazardTopicInfo,
+  SafetyScenario,
+  StorageClassInfo,
+} from '../types/chemistry';
+
+export const HAZARD_SYMBOLS: HazardSymbolInfo[] = [
+  {
+    id: 'explosive',
+    code: 'GHS01',
+    name: 'Explosive',
+    system: 'UN GHS',
+    shortMeaning: 'Unstable explosives, self-reactive substances, or organic peroxides.',
+    description: 'Indicates substances or mixtures that can detonate, explode, or react violently due to shock, friction, sparks, or heat — even without external oxygen.',
+    examples: ['Dry picric acid', 'Certain organic peroxides', 'Unstable azides', 'Blasting explosives and fireworks compositions'],
+    primaryRisks: ['Mass explosion or blast shockwave', 'Flying fragments and intense heat', 'Sensitive to shock, friction, or static discharge'],
+    precautions: ['Keep away from heat, sparks, open flames, and friction', 'Use blast shielding and minimum quantities', 'Never attempt to scrape, grind, or disturb old crystallised containers'],
+  },
+  {
+    id: 'flammable',
+    code: 'GHS02',
+    name: 'Flammable',
+    system: 'UN GHS',
+    shortMeaning: 'Flammable gases, aerosols, liquids, solids, or water-reactive substances.',
+    description: 'Warns of materials that ignite easily in air at low temperatures, ignite spontaneously (pyrophoric), or release flammable gases when touching water.',
+    examples: ['Ethanol and acetone', 'Hydrogen gas (H₂)', 'Sodium and potassium metals', 'White phosphorus (pyrophoric)'],
+    primaryRisks: ['Rapid fire ignition and flashback from vapours', 'Explosion in confined spaces', 'Severe thermal burns'],
+    precautions: ['Eliminate open flames, hot surfaces, and sparks', 'Store flammable liquids in dedicated grounded flammable cabinets', 'Ensure strong ventilation or fume-hood extraction; keep water-reactives strictly dry'],
+  },
+  {
+    id: 'oxidising',
+    code: 'GHS03',
+    name: 'Oxidising',
+    system: 'UN GHS',
+    shortMeaning: 'May cause or intensify fire by supplying oxygen or accepting electrons.',
+    description: 'Oxidisers may not burn themselves, yet they dramatically accelerate combustion of fuels, paper, oil, or clothing — sometimes causing spontaneous ignition.',
+    examples: ['Oxygen gas (O₂)', 'Concentrated hydrogen peroxide (H₂O₂)', 'Potassium permanganate (KMnO₄)', 'Nitric acid and chlorates'],
+    primaryRisks: ['Makes ordinary materials ignite easily and burn fiercely', 'Can react explosively with organic solvents or reducing agents'],
+    precautions: ['Segregate strictly away from flammable liquids, fuels, and paper', 'Keep pure oxygen fittings completely free of oil and grease', 'Avoid heating sealed oxidiser containers'],
+  },
+  {
+    id: 'gas-pressure',
+    code: 'GHS04',
+    name: 'Gases under pressure',
+    system: 'UN GHS',
+    shortMeaning: 'Compressed, liquefied, dissolved, or refrigerated (cryogenic) gases.',
+    description: 'Marks pressurised cylinders and cryogenic containers. Even chemically inert gases like nitrogen or helium pose serious physical hazards if released suddenly.',
+    examples: ['Compressed nitrogen, helium, and argon cylinders', 'Liquid nitrogen (cryogenic, −196 °C)', 'Carbon dioxide cylinders'],
+    primaryRisks: ['Cylinder rupture or rocket-like propulsion if a valve shears off', 'Severe cryogenic frostbite/burns from liquefied gases', 'Oxygen displacement (asphyxiation) in enclosed rooms'],
+    precautions: ['Always strap or chain cylinders upright to a solid wall or bench', 'Use the correct pressure regulator for the specific gas', 'Keep valve safety caps on during transport; store in ventilated areas'],
+  },
+  {
+    id: 'corrosive',
+    code: 'GHS05',
+    name: 'Corrosive',
+    system: 'UN GHS',
+    shortMeaning: 'Causes severe skin burns, serious eye damage, or corrodes metals.',
+    description: 'Covers strong acids, strong bases (alkalis), and reactive halogens that destroy living tissue and structural materials on direct contact.',
+    examples: ['Hydrochloric acid (HCl)', 'Sulphuric acid (H₂SO₄)', 'Sodium hydroxide (NaOH)', 'Liquid bromine (Br₂)'],
+    primaryRisks: ['Permanent eye damage or blindness within seconds', 'Deep, painful chemical burns', 'Weakening or leaking of metal containers and shelves'],
+    precautions: ['Wear chemical splash goggles, lab coat, and compatible gloves', 'When diluting concentrated acid, always add acid slowly to water (never water to acid)', 'Store acids and bases in separate secondary containment trays below eye level'],
+  },
+  {
+    id: 'toxic',
+    code: 'GHS06',
+    name: 'Acute toxicity',
+    system: 'UN GHS',
+    shortMeaning: 'Fatal or toxic from a single or short-term exposure.',
+    description: 'The skull and crossbones warns of substances that can cause severe illness or death even in small doses when swallowed, inhaled, or absorbed through skin.',
+    examples: ['Chlorine gas (Cl₂)', 'Methanol', 'Cyanide salts', 'Arsenic, thallium, and mercury compounds'],
+    primaryRisks: ['Life-threatening poisoning by ingestion, inhalation, or skin uptake', 'Rapid systemic organ failure'],
+    precautions: ['Work strictly inside a certified fume hood for volatile or dusty toxins', 'Never eat, drink, apply cosmetics, or mouth-pipette in a laboratory', 'Store locked or controlled; wash hands thoroughly before leaving'],
+  },
+  {
+    id: 'irritant',
+    code: 'GHS07',
+    name: 'Harmful or irritant',
+    system: 'UN GHS',
+    shortMeaning: 'Less severe acute toxicity, skin/eye irritation, skin allergy, or drowsiness.',
+    description: 'The exclamation mark highlights common laboratory and household chemicals requiring routine care to prevent irritation, respiratory discomfort, or mild harm.',
+    examples: ['Dilute vinegar/acetic acid', 'Washing soda (sodium carbonate)', 'Copper(II) sulphate', 'Many cleaning detergents'],
+    primaryRisks: ['Redness, stinging, or irritation of skin, eyes, and throat', 'Allergic skin reactions (sensitisation)', 'Dizziness or drowsiness from vapours'],
+    precautions: ['Wear standard safety glasses and gloves when pouring', 'Avoid breathing dust or vapour; work with adequate ventilation', 'Label secondary bottles clearly and wash hands after use'],
+  },
+  {
+    id: 'health-hazard',
+    code: 'GHS08',
+    name: 'Serious health hazard',
+    system: 'UN GHS',
+    shortMeaning: 'Long-term or chronic severe health effects.',
+    description: 'Indicates carcinogens (cancer-causing), mutagens (genetic damage), reproductive toxins, respiratory sensitisers, aspiration hazards, or target-organ toxins.',
+    examples: ['Lead and cadmium compounds', 'Beryllium dust', 'Hexavalent chromium (Cr VI)', 'Crystalline silica dust'],
+    primaryRisks: ['Cancer, organ damage, or fertility/developmental harm over time', 'Occupational asthma from repeated low-level exposure'],
+    precautions: ['Substitute with a safer chemical wherever feasible', 'Prevent dust/aerosol generation; use fume hoods or HEPA extraction', 'Follow strict medical monitoring, SDS limits, and proper waste disposal'],
+  },
+  {
+    id: 'environment',
+    code: 'GHS09',
+    name: 'Environmental hazard',
+    system: 'UN GHS',
+    shortMeaning: 'Toxic to aquatic life with immediate or long-lasting effects.',
+    description: 'Warns that releasing this substance into sinks, drains, soil, or waterways can kill fish, algae, and aquatic invertebrates or persist in food chains.',
+    examples: ['Mercury and lead salts', 'Copper(II) sulphate', 'Silver nitrate', 'Chlorine and bromine'],
+    primaryRisks: ['Acute poisoning of rivers and marine life', 'Bioaccumulation up the food chain'],
+    precautions: ['Never pour hazardous chemicals down the sink or into general rubbish', 'Collect residues in clearly labelled hazardous-waste containers', 'Use secondary containment trays to catch drips'],
+  },
+  {
+    id: 'radioactive',
+    code: 'ISO W003',
+    name: 'Ionising radiation',
+    system: 'ISO 7010',
+    shortMeaning: 'Presence of radioactive material emitting ionising radiation.',
+    description: 'The classic trefoil symbol marks radioactive isotopes (alpha, beta, gamma, or neutron emitters) or X-ray equipment. Note: this is a standard ISO radiation sign outside the 9 UN GHS diamonds.',
+    examples: ['Uranium and thorium ores', 'Technetium-99m medical tracers', 'Americium-241 sealed sources', 'Radon gas'],
+    primaryRisks: ['Cellular and DNA damage from ionising radiation', 'Severe internal harm if alpha/beta emitters are inhaled or swallowed'],
+    precautions: ['Apply Time, Distance, and Shielding (minimise time, maximise distance, use proper barrier)', 'Never open or tamper with sealed radioactive sources', 'Strictly restrict access to authorised, trained personnel'],
+  },
+];
+
+export const HAZARD_TOPICS: HazardTopicInfo[] = [
+  {
+    id: 'toxicity',
+    title: 'Chemical toxicity',
+    shortLabel: 'Toxicity',
+    overview: 'Toxicity describes a substance’s potential to harm living organisms. A foundational rule of toxicology is that hazard depends on the substance, its dose, duration, chemical form, and route of entry.',
+    keyFactors: [
+      'Dose & concentration: Even essential substances (like iron or table salt) are harmful in excessive doses, while ultra-toxic substances harm at milligrams.',
+      'Acute vs. chronic: Acute effects appear quickly after a single exposure; chronic effects develop after repeated exposure over months or years (e.g. lead, silica).',
+      'Solubility & chemical form: Insoluble barium sulphate passes harmlessly through the gut for X-rays, whereas soluble barium chloride is acutely poisonous.',
+    ],
+    examples: 'Carbon monoxide (CO), chlorine gas (Cl₂), soluble arsenic, mercury, and lead compounds.',
+    controlMeasures: ['Substitute safer alternatives first', 'Use fume hoods and wet methods to eliminate dust/vapours', 'Never eat or drink where chemicals are handled'],
+  },
+  {
+    id: 'flammability',
+    title: 'Flammability',
+    shortLabel: 'Flammability',
+    overview: 'Flammable materials ignite easily when combined with an oxidiser (usually air) and an ignition source. For flammable liquids, it is actually the invisible vapour above the liquid — not the liquid pool itself — that burns.',
+    keyFactors: [
+      'Flash point: The lowest temperature at which a liquid gives off enough vapour to ignite briefly (acetone −20 °C, ethanol 13 °C).',
+      'Particle size: Solid blocks of iron, aluminium, or magnesium barely burn, yet fine powders suspended in air can flash or explode.',
+      'Vapour density: Most solvent vapours (such as acetone and petrol) are heavier than air and can roll invisibly along a bench toward a distant flame.',
+    ],
+    examples: 'Hydrogen gas, ethanol, acetone, hexane, fine magnesium powder, and pyrophoric white phosphorus.',
+    controlMeasures: ['Remove open flames and hotplates when pouring volatile solvents', 'Store in approved flammable-liquid cabinets', 'Ground metal drums during transfer to stop static sparks'],
+  },
+  {
+    id: 'corrosive',
+    title: 'Corrosive substances',
+    shortLabel: 'Corrosive',
+    overview: 'Corrosives chemically attack and destroy skin, eyes, respiratory linings, and metals. They include both very low-pH strong acids and very high-pH strong bases (alkalis), plus certain reactive oxidisers.',
+    keyFactors: [
+      'Concentration matters: Household vinegar (~5% acetic acid) is safe in food; glacial (~99%) acetic acid is severely corrosive and flammable.',
+      'Bases feel slippery and penetrate deeper: Strong alkalis like NaOH saponify skin fats, so flush thoroughly until all slippery sensation disappears.',
+      'Heat of dilution: Adding water directly into concentrated sulphuric acid can flash-boil and splash violently — always add acid slowly to water.',
+    ],
+    examples: 'Hydrochloric acid, sulphuric acid, nitric acid, sodium hydroxide, potassium hydroxide, and liquid bromine.',
+    controlMeasures: ['Wear splash-rated goggles (not just open spectacles) and compatible gloves', 'Store below eye level in corrosion-resistant secondary trays', 'Know the exact location of the nearest eyewash and safety shower'],
+  },
+  {
+    id: 'reactive',
+    title: 'Explosive & reactive hazards',
+    shortLabel: 'Explosive & reactive',
+    overview: 'Reactive chemicals can release sudden heat, gas, toxic fumes, or shockwaves when exposed to water, air, incompatible chemicals, heat, or physical shock.',
+    keyFactors: [
+      'Water-reactives: Alkali metals (Li, Na, K) react rapidly with water to release flammable hydrogen gas and caustic heat.',
+      'Incompatibilities: Mixing household bleach (sodium hypochlorite) with acids releases toxic chlorine gas; mixing bleach with ammonia forms toxic chloramines.',
+      'Pyrophorics & peroxides: Substances like white phosphorus or rubidium ignite immediately on touching air; aged ethers can form shock-sensitive peroxide crystals.',
+    ],
+    examples: 'Sodium/potassium metals, dry peroxides, concentrated oxidisers mixed with organics, bleach + acid mixtures.',
+    controlMeasures: ['Never mix unknown or incompatible chemicals', 'Store alkali metals under dry mineral oil; label peroxide-formers with open dates', 'Use minimum possible quantities and appropriate shielding'],
+  },
+  {
+    id: 'radioactive-topic',
+    title: 'Radioactive hazards',
+    shortLabel: 'Radioactive',
+    overview: 'Radioactive isotopes have unstable nuclei that emit ionising radiation (alpha particles, beta particles, gamma rays, or neutrons) capable of damaging DNA and living cells.',
+    keyFactors: [
+      'Alpha (α): Stopped by paper or outer dead skin, yet extraordinarily dangerous if inhaled or swallowed inside the body (e.g. radon, polonium).',
+      'Beta (β): Penetrates further; stopped by aluminium sheet or thick acrylic/perspex.',
+      'Gamma (γ) & X-rays: High-energy electromagnetic waves requiring dense shielding such as thick lead or concrete.',
+    ],
+    examples: 'Radon-222 (natural indoor gas), uranium-238, cobalt-60, americium-241, and medical technetium-99m.',
+    controlMeasures: ['Follow ALARA: As Low As Reasonably Achievable', 'Minimise time, maximise distance, and use radiation-appropriate shielding', 'Prevent internal contamination; never open sealed sources'],
+  },
+];
+
+export const ELEMENT_VS_COMPOUND_CASES: ElementVsCompoundCase[] = [
+  {
+    id: 'evc-nacl',
+    title: 'Sodium & chlorine vs. table salt',
+    elementSide: {
+      label: 'Elemental sodium & chlorine gas',
+      formula: 'Na(s) + Cl₂(g)',
+      symbolNumbers: [11, 17],
+      hazard: 'High / Extreme',
+      detail: 'Pure sodium metal reacts violently with water and burns skin. Pure chlorine gas is a toxic, corrosive choking agent.',
+    },
+    compoundSide: {
+      label: 'Sodium chloride (table salt)',
+      formula: 'NaCl(s)',
+      hazard: 'Low (in normal dietary amounts)',
+      detail: 'Once sodium transfers an electron to chlorine, the resulting Na⁺ and Cl⁻ ions form ordinary, stable, non-flammable seasoning salt.',
+    },
+    takeaway: 'Chemical bonding rearranges electrons completely — a compound’s hazard cannot be judged simply by adding up its elements.',
+  },
+  {
+    id: 'evc-h2o',
+    title: 'Hydrogen & oxygen vs. water',
+    elementSide: {
+      label: 'Hydrogen gas & oxygen gas',
+      formula: 'H₂(g) + O₂(g)',
+      symbolNumbers: [1, 8],
+      hazard: 'Flammable / Oxidising',
+      detail: 'Hydrogen is an extremely flammable gas; oxygen strongly intensifies fires. Together with a spark, they explode.',
+    },
+    compoundSide: {
+      label: 'Water',
+      formula: 'H₂O(l)',
+      hazard: 'Non-flammable',
+      detail: 'Water has already released that chemical energy and is used to extinguish ordinary fires (though never grease, electrical, or reactive-metal fires).',
+    },
+    takeaway: 'Even the exact same two elements (H and O) change dramatically depending on how they are bonded — H₂O is water, whereas H₂O₂ is corrosive hydrogen peroxide.',
+  },
+  {
+    id: 'evc-carbon',
+    title: 'Graphite vs. carbon monoxide',
+    elementSide: {
+      label: 'Elemental carbon (graphite / diamond)',
+      formula: 'C(s)',
+      symbolNumbers: [6],
+      hazard: 'Low',
+      detail: 'Solid pencil graphite and diamond are stable and safe to handle every day (only fine airborne dust poses a nuisance/combustible risk).',
+    },
+    compoundSide: {
+      label: 'Carbon monoxide',
+      formula: 'CO(g)',
+      hazard: 'Extreme (toxic gas)',
+      detail: 'Colourless, odourless gas produced by incomplete burning; it binds tightly to haemoglobin, blocking oxygen delivery through the blood.',
+    },
+    takeaway: 'Harmless elements can combine into deadly compounds. Always classify hazards for the exact chemical substance and its physical state.',
+  },
+  {
+    id: 'evc-barium',
+    title: 'Soluble barium chloride vs. insoluble barium sulphate',
+    elementSide: {
+      label: 'Barium chloride (soluble salt)',
+      formula: 'BaCl₂(aq)',
+      symbolNumbers: [56],
+      hazard: 'High (acutely toxic)',
+      detail: 'Dissolves easily in water and stomach fluid, releasing free Ba²⁺ ions that dangerously disrupt potassium channels in muscles and the heart.',
+    },
+    compoundSide: {
+      label: 'Barium sulphate (insoluble salt)',
+      formula: 'BaSO₄(s)',
+      hazard: 'Low (medical contrast)',
+      detail: 'So extraordinarily insoluble that it passes right through the digestive tract unabsorbed, allowing doctors to capture crisp X-rays.',
+    },
+    takeaway: 'Even two compounds of the exact same element can have opposite toxicity depending on solubility and oxidation state.',
+  },
+];
+
+export const PPE_ITEMS = [
+  {
+    title: 'Eye & face protection',
+    when: 'Required whenever handling liquids, powders, glassware under vacuum/heat, or compressed gases.',
+    detail: 'Use indirect-vent chemical splash goggles (not open-sided glasses) when pouring acids, bases, or solvents. Add a full face shield over goggles for large transfers or pressure/cryogenic work.',
+  },
+  {
+    title: 'Laboratory coat or apron',
+    when: 'Standard barrier over everyday clothing in any wet-chemistry or reagent area.',
+    detail: 'Keep buttoned fully with sleeves down. Cotton or flame-resistant (FR) coats are required around flammable/pyrophoric materials — avoid synthetic polyester near flames as it melts to skin.',
+  },
+  {
+    title: 'Hand protection (gloves)',
+    when: 'Whenever touching hazardous chemicals, broken glass, or hot/cold surfaces.',
+    detail: 'No single glove blocks every chemical. Check a glove compatibility chart on the SDS (e.g. nitrile handles many aqueous reagents, while certain solvents penetrate quickly). Remove gloves before touching door handles, phones, or your face.',
+  },
+  {
+    title: 'Footwear & personal attire',
+    when: 'At all times inside a chemistry laboratory.',
+    detail: 'Wear closed-toe, non-absorbent shoes (never sandals or bare feet), full-length trousers, and tie back long hair. Remove loose scarves or dangling jewellery.',
+  },
+  {
+    title: 'Engineering controls (fume hood)',
+    when: 'Primary defence — even more important than PPE — for volatile, dusty, or toxic substances.',
+    detail: 'Work at least 15 cm inside the fume hood with the glass sash lowered to the marked working height. Verify airflow is active before opening containers.',
+  },
+];
+
+export const STORAGE_CLASSES: StorageClassInfo[] = [
+  {
+    id: 'flammables',
+    name: 'Flammable liquids',
+    examples: 'Ethanol, acetone, hexane, methanol',
+    containerAndPlace: 'Approved, grounded flammable-liquid safety cabinet away from heat and exits; tightly capped containers.',
+    keepAwayFrom: ['Oxidisers', 'Strong acids (especially nitric acid)', 'Sources of ignition', 'Standard household fridges (use spark-free lab fridges)'],
+    keyTip: 'Keep bench-top quantities to the absolute minimum needed for the day’s work.',
+  },
+  {
+    id: 'acids-inorg',
+    name: 'Inorganic acids',
+    examples: 'Hydrochloric acid (HCl), sulphuric acid (H₂SO₄), phosphoric acid',
+    containerAndPlace: 'Dedicated corrosion-resistant acid cabinet with plastic secondary trays, stored below eye level.',
+    keepAwayFrom: ['Bases / alkalis (violent heat)', 'Cyanides & sulphides (releases lethal gas)', 'Active metals (releases H₂)', 'Flammables & bleach (releases Cl₂)'],
+    keyTip: 'Keep oxidising acids (such as concentrated nitric acid) in their own separate secondary tray away from organic acids like acetic acid.',
+  },
+  {
+    id: 'bases',
+    name: 'Bases & alkalis',
+    examples: 'Sodium hydroxide (NaOH), potassium hydroxide (KOH), aqueous ammonia',
+    containerAndPlace: 'Separate corrosion-resistant cabinet with secondary containment trays, below eye level.',
+    keepAwayFrom: ['All acids (vigorous exothermic neutralisation)', 'Flammable liquids', 'Aluminium, zinc, and ammonium salts'],
+    keyTip: 'Never store strong bases on the same shelf or tray as strong acids — even if both are "corrosive".',
+  },
+  {
+    id: 'oxidisers',
+    name: 'Oxidisers',
+    examples: 'Hydrogen peroxide (concentrated), potassium permanganate, nitrates, chlorates',
+    containerAndPlace: 'Cool, dry, well-ventilated cabinet made of non-combustible material.',
+    keepAwayFrom: ['Flammable liquids and solvents', 'Organic materials (paper, wood, oils)', 'Reducing agents and metal powders'],
+    keyTip: 'A single spill of a strong oxidiser onto cardboard or solvent can start an intense fire.',
+  },
+  {
+    id: 'water-reactives',
+    name: 'Water-reactive & pyrophoric',
+    examples: 'Lithium, sodium, potassium, calcium carbide, white phosphorus (under water/inert)',
+    containerAndPlace: 'Locked, clearly labelled dry storage area; alkali metals immersed fully under anhydrous mineral oil.',
+    keepAwayFrom: ['Water, sinks, sprinklers (where permitted), and high humidity', 'Acids and aqueous solutions', 'Oxidisers'],
+    keyTip: 'Check mineral-oil levels regularly and keep a Class D dry-powder extinguisher nearby.',
+  },
+  {
+    id: 'toxics',
+    name: 'Acutely toxic & heavy-metal salts',
+    examples: 'Cyanides, arsenic/lead/mercury compounds, barium chloride',
+    containerAndPlace: 'Locked, clearly labelled cabinet with leak-proof secondary containment.',
+    keepAwayFrom: ['Acids (especially cyanides and sulphides)', 'Food, drink, and general break areas'],
+    keyTip: 'Maintain an up-to-date inventory and never store chemicals alphabetically across incompatible hazard classes.',
+  },
+];
+
+export const EXPOSURE_ROUTES = [
+  {
+    route: 'Inhalation',
+    description: 'Breathing in gases, solvent vapours, mists, or fine dusts — the fastest and most common laboratory exposure route.',
+    prevention: 'Work in a chemical fume hood, keep bottles tightly closed, avoid sniffing chemicals directly, and avoid generating airborne dust.',
+  },
+  {
+    route: 'Skin & eye contact',
+    description: 'Splashes, spills, or vapours contacting skin or eyes; some chemicals pass straight through intact skin into the bloodstream.',
+    prevention: 'Wear splash goggles, lab coat, and compatible gloves; wash hands before leaving the lab.',
+  },
+  {
+    route: 'Ingestion',
+    description: 'Swallowing chemicals directly or indirectly via contaminated hands, food, drinks, or bitten pens.',
+    prevention: 'Strict ban on food, drink, gum, and cosmetics in labs; never use lab glassware for beverages; never pipette by mouth.',
+  },
+  {
+    route: 'Injection (sharps)',
+    description: 'Punctures from broken glassware, syringe needles, or capillary tubes introducing chemicals straight into the bloodstream.',
+    prevention: 'Never pick up broken glass with bare hands (use a brush and dustpan); dispose of sharps in puncture-proof bins.',
+  },
+];
+
+export const EMERGENCY_GUIDES = [
+  {
+    title: 'Chemical splash in the eyes',
+    steps: [
+      'Move immediately to the emergency eyewash station (seconds count).',
+      'Hold eyelids gently open and rinse continuously with lukewarm water for at least 15 minutes, rolling eyes in all directions.',
+      'Remove contact lenses only if they come out easily after rinsing begins — do not delay flushing.',
+      'Seek prompt medical evaluation and bring the substance’s Safety Data Sheet (SDS).',
+    ],
+  },
+  {
+    title: 'Chemical spill on skin',
+    steps: [
+      'Flush the affected area immediately under running water or the safety shower for at least 15 minutes.',
+      'Remove contaminated clothing, watches, and jewellery while flushing (do not pull contaminated tops over the face).',
+      'Never apply acids to "neutralise" a base on skin or vice versa — the reaction generates severe heat and worsens burns.',
+      'Report the incident and check the SDS for substance-specific medical care (some agents, like hydrofluoric acid, require urgent specialised treatment).',
+    ],
+  },
+  {
+    title: 'Minor vs. major chemical spill',
+    steps: [
+      'Alert nearby people immediately. Do not clean up a spill if the chemical is unknown, highly toxic, volatile, or beyond your training.',
+      'For a major or hazardous spill: evacuate the room, close the door behind you, prevent others from entering, and contact emergency response / institutional safety staff.',
+      'For a small, low-hazard spill only (with proper PPE and training): contain from the outside inward using a compatible spill kit, and bag waste for proper disposal.',
+      'Note: never use a domestic vacuum cleaner on mercury or volatile flammable liquids.',
+    ],
+  },
+  {
+    title: 'Fire in the laboratory',
+    steps: [
+      'Sound the fire alarm, alert everyone, and call emergency services immediately — personal safety always comes before equipment.',
+      'Only attempt to extinguish a tiny, contained fire if you are trained, have a clear exit behind you, and hold the correct extinguisher class.',
+      'Never use water on electrical fires, oil/solvent fires, or burning reactive metals (Na, K, Mg).',
+      'If clothing catches fire: use the safety shower or Stop, Drop, and Roll.',
+    ],
+  },
+  {
+    title: 'Inhalation or suspected ingestion',
+    steps: [
+      'Inhalation: move the person to fresh air immediately only if it is safe for you to enter; never enter a confined space with suspected toxic gas or low oxygen.',
+      'Ingestion: do NOT induce vomiting or give anything by mouth unless specifically instructed by medical professionals or poison control.',
+      'Call local emergency services or poison control right away with the exact chemical name, concentration, and SDS ready.',
+    ],
+  },
+];
+
+export const SAFETY_SCENARIOS: SafetyScenario[] = [
+  {
+    id: 'scen-1',
+    prompt: 'You need to dilute concentrated sulphuric acid with water to make a weaker classroom solution. What is the safest procedure?',
+    options: [
+      'Pour water quickly into the concentrated acid',
+      'Add the acid slowly to a larger volume of cold water while stirring, wearing goggles and gloves',
+      'Mix both in a sealed bottle and shake vigorously',
+      'Heat the water to boiling before adding the acid',
+    ],
+    correctIndex: 1,
+    explanation: 'Diluting concentrated acid releases significant heat. Adding acid slowly to water lets the larger mass of water absorb the heat safely, reducing the risk of flash-boiling and splashing.',
+  },
+  {
+    id: 'scen-2',
+    prompt: 'A small droplet of sodium hydroxide (strong base) splashes onto your forearm. What should you do first?',
+    options: [
+      'Pour dilute hydrochloric acid over it to neutralise the base',
+      'Wipe it off with a dry paper towel and continue working',
+      'Flush immediately under running water for at least 15 minutes and remove any contaminated sleeve',
+      'Apply hand lotion to soothe the skin',
+    ],
+    correctIndex: 2,
+    explanation: 'Never neutralise a chemical spill directly on skin — neutralisation releases intense heat and deepens burns. Immediate, prolonged flushing with water is the standard response.',
+  },
+  {
+    id: 'scen-3',
+    prompt: 'You are organising a school chemical store cupboard. How should concentrated nitric acid (oxidising acid) and ethanol (flammable liquid) be stored?',
+    options: [
+      'Alphabetically on the same wooden shelf',
+      'Together inside the flammable-liquid cabinet',
+      'Strictly separated: ethanol in a flammable cabinet, nitric acid in its own secondary containment tray inside an acid/corrosive cabinet',
+      'Side by side above head height for easy visibility',
+    ],
+    correctIndex: 2,
+    explanation: 'Chemicals must be segregated by hazard compatibility, never purely alphabetically. Concentrated nitric acid is a strong oxidiser that can react violently with flammable organic solvents like ethanol.',
+  },
+  {
+    id: 'scen-4',
+    prompt: 'Why should household chlorine bleach never be mixed with acidic bathroom cleaners or vinegar?',
+    options: [
+      'It permanently turns the water bright purple',
+      'It releases toxic, corrosive chlorine gas (Cl₂)',
+      'It freezes the mixture into solid ice',
+      'It produces pure helium gas',
+    ],
+    correctIndex: 1,
+    explanation: 'Acidifying sodium hypochlorite (bleach) drives a chemical reaction that releases chlorine gas (Cl₂), a severe respiratory irritant and toxic choking agent.',
+  },
+];

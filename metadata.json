@@ -1,0 +1,8 @@
+{
+  "name": "Element Explorer",
+  "description": "Interactive periodic table and chemistry learning platform covering all 118 elements, periodic trends, comparisons, real-world applications, bonding, reactions, simulations, laboratory safety, and knowledge assessments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,178 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: #60a5fa;
+  }
+}
+
+/* Slow, smooth compositor-only electron shell rotation */
+@keyframes orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.orbit-shell-cw {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+  animation: orbit-cw 24s linear infinite;
+}
+
+.orbit-shell-ccw {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+  animation: orbit-ccw 30s linear infinite;
+}
+
+.orbit-dur-0 { animation-duration: 20s; }
+.orbit-dur-1 { animation-duration: 31s; }
+.orbit-dur-2 { animation-duration: 42s; }
+.orbit-dur-3 { animation-duration: 53s; }
+.orbit-dur-4 { animation-duration: 64s; }
+.orbit-dur-5 { animation-duration: 75s; }
+.orbit-dur-6 { animation-duration: 86s; }
+
+.orbit-paused {
+  animation-play-state: paused;
+}
+
+@keyframes particle-vibrate {
+  0%, 100% {
+    transform: translate(0px, 0px);
+  }
+  25% {
+    transform: translate(1.2px, -0.8px);
+  }
+  50% {
+    transform: translate(-1px, 1px);
+  }
+  75% {
+    transform: translate(0.8px, 0.9px);
+  }
+}
+
+@keyframes particle-drift {
+  0%, 100% {
+    transform: translate(0px, 0px);
+  }
+  33% {
+    transform: translate(10px, -7px);
+  }
+  66% {
+    transform: translate(-8px, 9px);
+  }
+}
+
+@keyframes particle-zip {
+  0%, 100% {
+    transform: translate(0px, 0px);
+  }
+  20% {
+    transform: translate(26px, -22px);
+  }
+  40% {
+    transform: translate(-24px, -14px);
+  }
+  60% {
+    transform: translate(18px, 24px);
+  }
+  80% {
+    transform: translate(-28px, 16px);
+  }
+}
+
+.particle-solid {
+  animation: particle-vibrate 0.7s ease-in-out infinite;
+}
+
+.particle-liquid {
+  animation: particle-drift 3.4s ease-in-out infinite;
+}
+
+.particle-gas {
+  animation: particle-zip 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .orbit-shell-cw,
+  .orbit-shell-ccw,
+  .particle-solid,
+  .particle-liquid,
+  .particle-gas {
+    animation: none !important;
+  }
+}
+
+.reduce-motion .orbit-shell-cw,
+.reduce-motion .orbit-shell-ccw,
+.reduce-motion .particle-solid,
+.reduce-motion .particle-liquid,
+.reduce-motion .particle-gas {
+  animation: none !important;
+}
+
+/* Subtle 18-column periodic table grid */
+.periodic-grid {
+  display: grid;
+  grid-template-columns: 1.5rem repeat(18, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+@media (min-width: 1280px) {
+  .periodic-grid {
+    gap: 0.3rem;
+  }
+}
+
+/* Subtle diagonal hatch for unestablished values in trend heatmaps */
+.trend-missing-cell {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(148, 163, 184, 0.14) 4px,
+    rgba(148, 163, 184, 0.14) 5px
+  );
+}

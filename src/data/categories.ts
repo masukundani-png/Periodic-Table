@@ -1,12 +1,12 @@
 import type { ApplicationSector, CategoryMeta, ElementCategory, QuizTopic, TrendMetric } from '../types/chemistry';
 
 export const APP_IMAGES = {
-  electronics: '/src/assets/images/app_electronics_silicon_1797460632139.jpg',
-  batteries: '/src/assets/images/app_energy_battery_1797460634068.jpg',
-  medicine: '/src/assets/images/app_medicine_lab_1797460636028.jpg',
-  construction: '/src/assets/images/app_materials_metals_1797460636668.jpg',
-  agriculture: '/src/assets/images/app_agriculture_soil_1797460635127.jpg',
-  safetyBanner: '/src/assets/images/safety_laboratory_ppe_1797460635335.jpg',
+  electronics: `${import.meta.env.BASE_URL}src/assets/images/app_electronics_silicon_1797460632139.jpg`,
+  batteries: `${import.meta.env.BASE_URL}src/assets/images/app_energy_battery_1797460634068.jpg`,
+  medicine: `${import.meta.env.BASE_URL}src/assets/images/app_medicine_lab_1797460636028.jpg`,
+  construction: `${import.meta.env.BASE_URL}src/assets/images/app_materials_metals_1797460636668.jpg`,
+  agriculture: `${import.meta.env.BASE_URL}src/assets/images/app_agriculture_soil_1797460635127.jpg`,
+  safetyBanner: `${import.meta.env.BASE_URL}src/assets/images/safety_laboratory_ppe_1797460635335.jpg`,
 } as const;
 
 export const CATEGORIES: CategoryMeta[] = [
